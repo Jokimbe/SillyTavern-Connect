@@ -23,138 +23,152 @@ var MODULE_NAME = 'Connect';
 var context = globalThis.SillyTavern.getContext();
 var settings = getSettings();
 var socket = new WebSocket(settings.url);
-console.log(context);
-socket.onopen = function () {
-  console.log('WebSocket connected.');
-};
-socket.onmessage = /*#__PURE__*/function () {
-  var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(event) {
-    var data, chat_id, group_id, log, _iterator, _step, group, getChat, mes, saveChat;
-    return _regenerator().w(function (_context) {
-      while (1) switch (_context.n) {
+function setupWebSocket() {
+  return _setupWebSocket.apply(this, arguments);
+} // Define default settings
+function _setupWebSocket() {
+  _setupWebSocket = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+    return _regenerator().w(function (_context2) {
+      while (1) switch (_context2.n) {
         case 0:
-          context = globalThis.SillyTavern.getContext();
-          data = JSON.parse(event.data);
           console.log(context);
-          if (data.type === 'ping') {
-            socket.send(JSON.stringify({
-              type: 'pong',
-              chat: context.chat
-            }));
-          }
-          if (!(data.type === 'chat')) {
-            _context.n = 7;
-            break;
-          }
-          chat_id = data.chat;
-          group_id = '';
-          log = [];
-          _iterator = _createForOfIteratorHelper(context.groups);
-          try {
-            for (_iterator.s(); !(_step = _iterator.n()).done;) {
-              group = _step.value;
-              if (group.chat_id === chat_id) {
-                group_id = group.id;
-              }
-            }
-          } catch (err) {
-            _iterator.e(err);
-          } finally {
-            _iterator.f();
-          }
-          _context.n = 1;
-          return fetch('/api/chats/group/get', {
-            method: 'POST',
-            cache: 'no-cache',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              id: chat_id
-            })
-          });
-        case 1:
-          getChat = _context.v;
-          if (!getChat.ok) {
-            _context.n = 6;
-            break;
-          }
-          _context.n = 2;
-          return getChat.json();
-        case 2:
-          log = _context.v;
-          mes = {
-            name: data.user,
-            mes: data.mes,
-            send_date: new Date().toISOString(),
-            is_user: true,
-            is_system: false,
-            force_avatar: '/thumbnail?type=persona&file=user-default.png',
-            extra: {
-              isSmallSys: false
-            }
+          socket.onopen = function () {
+            console.log('WebSocket connected.');
           };
-          if (data.user === 'Kenneth') {
-            mes.force_avatar = '/thumbnail?type=persona&file=1764454600346-Kenneth.png';
-          }
-          log.push(mes);
-          _context.n = 3;
-          return fetch('/api/chats/group/save', {
-            method: 'POST',
-            cache: 'no-cache',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              id: chat_id,
-              chat: _toConsumableArray(log)
-            })
-          });
-        case 3:
-          saveChat = _context.v;
-          if (!saveChat.ok) {
-            _context.n = 6;
-            break;
-          }
-          _context.n = 4;
-          return context.openGroupChat(group_id, chat_id);
-        case 4:
-          _context.n = 5;
-          return context.generate('normal', {
-            quietToLoud: true
-          });
-        case 5:
-          _context.n = 6;
-          return fetch('/api/chats/group/save', {
-            method: 'POST',
-            cache: 'no-cache',
-            headers: context.getRequestHeaders(),
-            body: JSON.stringify({
-              id: chat_id,
-              chat: _toConsumableArray(context.chat)
-            })
-          });
-        case 6:
-          socket.send(JSON.stringify({
-            type: 'reply',
-            chat: context.chat
-          }));
-        case 7:
-          return _context.a(2);
+          socket.onmessage = /*#__PURE__*/function () {
+            var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(event) {
+              var data, chat_id, group_id, log, _iterator, _step, group, getChat, mes, saveChat;
+              return _regenerator().w(function (_context) {
+                while (1) switch (_context.n) {
+                  case 0:
+                    context = globalThis.SillyTavern.getContext();
+                    data = JSON.parse(event.data);
+                    console.log(context);
+                    if (data.type === 'ping') {
+                      socket.send(JSON.stringify({
+                        type: 'pong',
+                        chat: context.chat
+                      }));
+                    }
+                    if (!(data.type === 'chat')) {
+                      _context.n = 7;
+                      break;
+                    }
+                    chat_id = data.chat;
+                    group_id = '';
+                    log = [];
+                    _iterator = _createForOfIteratorHelper(context.groups);
+                    try {
+                      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+                        group = _step.value;
+                        if (group.chat_id === chat_id) {
+                          group_id = group.id;
+                        }
+                      }
+                    } catch (err) {
+                      _iterator.e(err);
+                    } finally {
+                      _iterator.f();
+                    }
+                    _context.n = 1;
+                    return fetch('/api/chats/group/get', {
+                      method: 'POST',
+                      cache: 'no-cache',
+                      headers: {
+                        'Content-Type': 'application/json'
+                      },
+                      body: JSON.stringify({
+                        id: chat_id
+                      })
+                    });
+                  case 1:
+                    getChat = _context.v;
+                    if (!getChat.ok) {
+                      _context.n = 6;
+                      break;
+                    }
+                    _context.n = 2;
+                    return getChat.json();
+                  case 2:
+                    log = _context.v;
+                    mes = {
+                      name: data.user,
+                      mes: data.mes,
+                      send_date: new Date().toISOString(),
+                      is_user: true,
+                      is_system: false,
+                      force_avatar: '/thumbnail?type=persona&file=user-default.png',
+                      extra: {
+                        isSmallSys: false
+                      }
+                    };
+                    if (data.user === 'Kenneth') {
+                      mes.force_avatar = '/thumbnail?type=persona&file=1764454600346-Kenneth.png';
+                    }
+                    log.push(mes);
+                    _context.n = 3;
+                    return fetch('/api/chats/group/save', {
+                      method: 'POST',
+                      cache: 'no-cache',
+                      headers: {
+                        'Content-Type': 'application/json'
+                      },
+                      body: JSON.stringify({
+                        id: chat_id,
+                        chat: _toConsumableArray(log)
+                      })
+                    });
+                  case 3:
+                    saveChat = _context.v;
+                    if (!saveChat.ok) {
+                      _context.n = 6;
+                      break;
+                    }
+                    _context.n = 4;
+                    return context.openGroupChat(group_id, chat_id);
+                  case 4:
+                    _context.n = 5;
+                    return context.generate('normal', {
+                      quietToLoud: true
+                    });
+                  case 5:
+                    _context.n = 6;
+                    return fetch('/api/chats/group/save', {
+                      method: 'POST',
+                      cache: 'no-cache',
+                      headers: context.getRequestHeaders(),
+                      body: JSON.stringify({
+                        id: chat_id,
+                        chat: _toConsumableArray(context.chat)
+                      })
+                    });
+                  case 6:
+                    socket.send(JSON.stringify({
+                      type: 'reply',
+                      chat: context.chat
+                    }));
+                  case 7:
+                    return _context.a(2);
+                }
+              }, _callee);
+            }));
+            return function (_x) {
+              return _ref.apply(this, arguments);
+            };
+          }();
+          socket.onclose = function () {
+            console.log('WebSocket connection closed.');
+          };
+          socket.onerror = function (error) {
+            console.error("WebSocket error: ".concat(error));
+          };
+        case 1:
+          return _context2.a(2);
       }
-    }, _callee);
+    }, _callee2);
   }));
-  return function (_x) {
-    return _ref.apply(this, arguments);
-  };
-}();
-socket.onclose = function () {
-  console.log('WebSocket connection closed.');
-};
-socket.onerror = function (error) {
-  console.error("WebSocket error: ".concat(error));
-};
-// Define default settings
+  return _setupWebSocket.apply(this, arguments);
+}
 var defaultSettings = Object.freeze({
   url: 'ws://192.168.1.6:1880/api'
 });
@@ -162,33 +176,33 @@ function handleUIChanges() {
   return _handleUIChanges.apply(this, arguments);
 } // Define a function to get or initialize settings
 function _handleUIChanges() {
-  _handleUIChanges = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+  _handleUIChanges = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
     var settingsHtml;
-    return _regenerator().w(function (_context3) {
-      while (1) switch (_context3.n) {
+    return _regenerator().w(function (_context4) {
+      while (1) switch (_context4.n) {
         case 0:
-          _context3.n = 1;
+          _context4.n = 1;
           return context.renderExtensionTemplateAsync("third-party/SillyTavern-".concat(MODULE_NAME), 'templates/settings');
         case 1:
-          settingsHtml = _context3.v;
+          settingsHtml = _context4.v;
           $('#extensions_settings').append(settingsHtml);
           settings = getSettings();
           $('#connect_url').val(settings.url);
-          $('#connect_url').on('change', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
-            return _regenerator().w(function (_context2) {
-              while (1) switch (_context2.n) {
+          $('#connect_url').on('change', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+            return _regenerator().w(function (_context3) {
+              while (1) switch (_context3.n) {
                 case 0:
                   settings.url = $('#connect_url').val();
                   context.saveSettingsDebounced();
                 case 1:
-                  return _context2.a(2);
+                  return _context3.a(2);
               }
-            }, _callee2);
+            }, _callee3);
           })));
         case 2:
-          return _context3.a(2);
+          return _context4.a(2);
       }
-    }, _callee3);
+    }, _callee4);
   }));
   return _handleUIChanges.apply(this, arguments);
 }
@@ -198,15 +212,10 @@ function getSettings() {
   if (!context.extensionSettings[MODULE_NAME]) {
     context.extensionSettings[MODULE_NAME] = structuredClone(defaultSettings);
   }
-  // // Ensure all default keys exist (helpful after updates)
-  // for (const key of Object.keys(defaultSettings)) {
-  //   if (!Object.hasOwn(context.extensionSettings[MODULE_NAME], key)) {
-  //     context.extensionSettings[MODULE_NAME][key] = defaultSettings[key];
-  //   }
-  // }
   return context.extensionSettings[MODULE_NAME];
 }
 handleUIChanges();
+setupWebSocket();
 })();
 
 const __webpack_exports___esModule = __webpack_exports__.__esModule;

@@ -31,7 +31,6 @@
     "dependencies": {
         "body-parser": "^2.2.1",
         "bufferutil": "^4.0.9",
-        "sillytavern-utils-lib": "^1.0.62",
         "utf-8-validate": "^6.0.5"
     }
 }
